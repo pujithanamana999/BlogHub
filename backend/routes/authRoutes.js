@@ -1,13 +1,27 @@
+
 const express = require("express");
 const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
 
 const User = require("../models/User");
+const authMiddleware = require("../middleware/authMiddleware");
 
 const router = express.Router();
 
-// ===============================
+// =====================================
+// GENERATE JWT TOKEN
+// =====================================
+const generateToken = (user) => {
+    return jwt.sign(
+        { id: user._id },
+        process.env.JWT_SECRET,
+        { expiresIn: "1d" }
+    );
+};
+
+// =====================================
 // USER REGISTRATION
-// ===============================
+// =====================================
 router.post("/register", async (req, res) => {
     try {
         const { name, email, password } = req.body;
@@ -19,8 +33,19 @@ router.post("/register", async (req, res) => {
             });
         }
 
-        // Check if user already exists
-        const existingUser = await User.findOne({ email });
+        if (password.length < 8) {
+            return res.status(400).json({
+                message: "Password must contain at least 8 characters"
+            });
+        }
+
+        // Normalize email
+        const normalizedEmail = email.trim().toLowerCase();
+
+        // Check existing user
+        const existingUser = await User.findOne({
+            email: normalizedEmail
+        });
 
         if (existingUser) {
             return res.status(409).json({
@@ -31,18 +56,21 @@ router.post("/register", async (req, res) => {
         // Hash password
         const hashedPassword = await bcrypt.hash(password, 10);
 
-        // Create new user
+        // Create user
         const newUser = new User({
-            name,
-            email,
+            name: name.trim(),
+            email: normalizedEmail,
             password: hashedPassword
         });
 
-        // Save user to MongoDB
         await newUser.save();
+
+        // Generate JWT
+        const token = generateToken(newUser);
 
         res.status(201).json({
             message: "User registered successfully",
+            token,
             user: {
                 id: newUser._id,
                 name: newUser.name,
@@ -59,15 +87,13 @@ router.post("/register", async (req, res) => {
     }
 });
 
-
-// ===============================
+// =====================================
 // USER LOGIN
-// ===============================
+// =====================================
 router.post("/login", async (req, res) => {
     try {
         const { email, password } = req.body;
 
-        // Check required fields
         if (!email || !password) {
             return res.status(400).json({
                 message: "Email and password are required"
@@ -75,7 +101,9 @@ router.post("/login", async (req, res) => {
         }
 
         // Find user
-        const user = await User.findOne({ email });
+        const user = await User.findOne({
+            email: email.trim().toLowerCase()
+        });
 
         if (!user) {
             return res.status(401).json({
@@ -95,8 +123,12 @@ router.post("/login", async (req, res) => {
             });
         }
 
+        // Generate JWT
+        const token = generateToken(user);
+
         res.status(200).json({
             message: "Login successful",
+            token,
             user: {
                 id: user._id,
                 name: user.name,
@@ -109,6 +141,34 @@ router.post("/login", async (req, res) => {
 
         res.status(500).json({
             message: "Server error during login"
+        });
+    }
+});
+
+// =====================================
+// GET LOGGED-IN USER PROFILE
+// =====================================
+router.get("/profile", authMiddleware, async (req, res) => {
+    try {
+        const user = await User.findById(req.user.id)
+            .select("-password");
+
+        if (!user) {
+            return res.status(404).json({
+                message: "User not found"
+            });
+        }
+
+        res.status(200).json({
+            message: "Profile fetched successfully",
+            user
+        });
+
+    } catch (error) {
+        console.error("Profile Error:", error.message);
+
+        res.status(500).json({
+            message: "Server error"
         });
     }
 });

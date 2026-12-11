@@ -1,9 +1,22 @@
+
 // =========================
 // BlogHub JavaScript
 // =========================
 
 
+// =========================
+// Authentication Helper
+// =========================
 
+function getAuthHeaders() {
+
+    const token = localStorage.getItem("token");
+
+    return {
+        "Authorization": "Bearer " + token
+    };
+
+}
 
 
 // =========================
@@ -11,13 +24,32 @@
 // =========================
 
 const loggedInUser = localStorage.getItem("loggedInUser");
+const token = localStorage.getItem("token");
 
 if (
-    !loggedInUser &&
+    (!loggedInUser || !token) &&
     window.location.pathname.includes("dashboard.html")
 ) {
     window.location.href = "login.html";
 }
+
+
+// =========================
+// Handle Unauthorized Access
+// =========================
+
+function handleUnauthorized() {
+
+    localStorage.removeItem("token");
+    localStorage.removeItem("loggedInUser");
+
+    alert("Session expired. Please login again.");
+
+    window.location.href = "login.html";
+
+}
+
+
 // =========================
 // Dashboard - Fetch Blogs
 // =========================
@@ -26,15 +58,26 @@ const blogsContainer = document.getElementById("blogsContainer");
 
 if (blogsContainer) {
 
-    fetch("http://localhost:5000/api/blogs")
+    fetch("http://localhost:5000/api/blogs", {
+        method: "GET",
+        headers: getAuthHeaders()
+    })
 
-        .then(response => {
+        .then(async response => {
 
-            if (!response.ok) {
-                throw new Error("Failed to fetch blogs");
+            const data = await response.json();
+
+            if (response.status === 401) {
+                handleUnauthorized();
+                throw new Error("Unauthorized access");
             }
 
-            return response.json();
+            if (!response.ok) {
+                throw new Error(data.message || "Failed to fetch blogs");
+            }
+
+            return data;
+
         })
 
         .then(data => {
@@ -50,7 +93,6 @@ if (blogsContainer) {
                 return;
             }
 
-
             data.blogs.forEach(blog => {
 
                 const blogCard = document.createElement("div");
@@ -59,41 +101,45 @@ if (blogsContainer) {
 
                 blogCard.innerHTML = `
 
-    <h3>${blog.title}</h3>
+                    <h3>${blog.title}</h3>
 
-    <p>
-        <strong>Category:</strong>
-        ${blog.category}
-    </p>
+                    <p>
+                        <strong>Category:</strong>
+                        ${blog.category}
+                    </p>
 
-    <p>
-        <strong>Author:</strong>
-        ${blog.author}
-    </p>
+                    <p>
+                        <strong>Author:</strong>
+                        ${blog.author}
+                    </p>
 
-    <p>
-        ${blog.content}
-    </p>
+                    <p>
+                        ${blog.content}
+                    </p>
 
-    <button
-        class="auth-button"
-        onclick="viewBlog('${blog._id}')">
-        Read More
-    </button>
+                    <div class="blog-actions">
 
-    <button
-        class="auth-button"
-        onclick="editBlog('${blog._id}')">
-        Edit
-    </button>
+                        <button
+                            class="read-more-button"
+                            onclick="viewBlog('${blog._id}')">
+                            Read More
+                        </button>
 
-    <button
-        class="auth-button"
-        onclick="deleteBlog('${blog._id}')">
-        Delete
-    </button>
+                        <button
+                            class="edit-button"
+                            onclick="editBlog('${blog._id}')">
+                            Edit
+                        </button>
 
-`;
+                        <button
+                            class="delete-button"
+                            onclick="deleteBlog('${blog._id}')">
+                            Delete
+                        </button>
+
+                    </div>
+
+                `;
 
                 blogsContainer.appendChild(blogCard);
 
@@ -105,11 +151,15 @@ if (blogsContainer) {
 
             console.error("Error fetching blogs:", error);
 
-            blogsContainer.innerHTML = `
-                <p>
-                    Unable to load blogs. Please make sure the backend server is running.
-                </p>
-            `;
+            if (error.message !== "Unauthorized access") {
+
+                blogsContainer.innerHTML = `
+                    <p>
+                        Unable to load blogs. Please try again.
+                    </p>
+                `;
+
+            }
 
         });
 
@@ -122,14 +172,23 @@ if (blogsContainer) {
 
 if (loggedInUser) {
 
-    const user = JSON.parse(loggedInUser);
+    try {
 
-    const welcomeMessage = document.getElementById("welcomeMessage");
+        const user = JSON.parse(loggedInUser);
 
-    if (welcomeMessage) {
+        const welcomeMessage =
+            document.getElementById("welcomeMessage");
 
-        welcomeMessage.textContent =
-            `Welcome, ${user.name} 👋`;
+        if (welcomeMessage) {
+
+            welcomeMessage.textContent =
+                `Welcome, ${user.name} 👋`;
+
+        }
+
+    } catch (error) {
+
+        console.error("User data error:", error);
 
     }
 
@@ -142,9 +201,11 @@ if (loggedInUser) {
 
 function viewBlog(id) {
 
-    window.location.href = `blog-details.html?id=${id}`;
+    window.location.href =
+        `blog-details.html?id=${encodeURIComponent(id)}`;
 
 }
+
 
 // =========================
 // Edit Blog Navigation
@@ -153,11 +214,15 @@ function viewBlog(id) {
 function editBlog(id) {
 
     if (!id) {
+
         alert("Invalid Blog ID!");
+
         return;
+
     }
 
-    window.location.href = `edit-blog.html?id=${encodeURIComponent(id)}`;
+    window.location.href =
+        `edit-blog.html?id=${encodeURIComponent(id)}`;
 
 }
 
@@ -174,13 +239,18 @@ if (logoutLink) {
 
         event.preventDefault();
 
+        localStorage.removeItem("token");
         localStorage.removeItem("loggedInUser");
+
+        alert("You have logged out successfully!");
 
         window.location.href = "login.html";
 
     });
 
 }
+
+
 // =========================
 // Delete Blog
 // =========================
@@ -200,11 +270,17 @@ async function deleteBlog(id) {
         const response = await fetch(
             `http://localhost:5000/api/blogs/${id}`,
             {
-                method: "DELETE"
+                method: "DELETE",
+                headers: getAuthHeaders()
             }
         );
 
         const data = await response.json();
+
+        if (response.status === 401) {
+            handleUnauthorized();
+            return;
+        }
 
         if (response.ok) {
 
@@ -214,7 +290,7 @@ async function deleteBlog(id) {
 
         } else {
 
-            alert(data.message);
+            alert(data.message || "Unable to delete blog.");
 
         }
 
@@ -222,11 +298,12 @@ async function deleteBlog(id) {
 
         console.error("Delete error:", error);
 
-        alert("Unable to delete blog.");
+        alert("Unable to connect to the backend.");
 
     }
 
 }
+
 
 // =========================
 // Load Existing Blog for Editing
@@ -237,24 +314,36 @@ const editBlogForm = document.getElementById("editBlogForm");
 if (editBlogForm) {
 
     const params = new URLSearchParams(window.location.search);
+
     const blogId = params.get("id");
 
     if (!blogId) {
 
         alert("Blog ID is missing!");
+
         window.location.href = "dashboard.html";
 
     } else {
 
-        fetch(`http://localhost:5000/api/blogs/${blogId}`)
+        fetch(`http://localhost:5000/api/blogs/${blogId}`, {
+            method: "GET",
+            headers: getAuthHeaders()
+        })
 
-            .then(response => {
+            .then(async response => {
 
-                if (!response.ok) {
-                    throw new Error("Blog not found");
+                const data = await response.json();
+
+                if (response.status === 401) {
+                    handleUnauthorized();
+                    throw new Error("Unauthorized access");
                 }
 
-                return response.json();
+                if (!response.ok) {
+                    throw new Error(data.message || "Blog not found");
+                }
+
+                return data;
 
             })
 
@@ -262,10 +351,17 @@ if (editBlogForm) {
 
                 const blog = data.blog;
 
-                document.getElementById("title").value = blog.title;
-                document.getElementById("category").value = blog.category;
-                document.getElementById("author").value = blog.author;
-                document.getElementById("content").value = blog.content;
+                document.getElementById("title").value =
+                    blog.title;
+
+                document.getElementById("category").value =
+                    blog.category;
+
+                document.getElementById("author").value =
+                    blog.author;
+
+                document.getElementById("content").value =
+                    blog.content;
 
             })
 
@@ -273,9 +369,13 @@ if (editBlogForm) {
 
                 console.error("Error loading blog:", error);
 
-                alert("Unable to load blog details.");
+                if (error.message !== "Unauthorized access") {
 
-                window.location.href = "dashboard.html";
+                    alert("Unable to load blog details.");
+
+                    window.location.href = "dashboard.html";
+
+                }
 
             });
 
@@ -283,45 +383,77 @@ if (editBlogForm) {
 
 }
 
+
+// =========================
 // Update Blog
+// =========================
 
 if (editBlogForm) {
+
     editBlogForm.addEventListener("submit", async function(event) {
+
         event.preventDefault();
 
         const params = new URLSearchParams(window.location.search);
+
         const blogId = params.get("id");
 
         const updatedBlog = {
+
             title: document.getElementById("title").value,
+
             category: document.getElementById("category").value,
+
             author: document.getElementById("author").value,
+
             content: document.getElementById("content").value
+
         };
 
         try {
+
             const response = await fetch(
                 `http://localhost:5000/api/blogs/${blogId}`,
                 {
                     method: "PUT",
+
                     headers: {
-                        "Content-Type": "application/json"
+                        "Content-Type": "application/json",
+                        ...getAuthHeaders()
                     },
+
                     body: JSON.stringify(updatedBlog)
+
                 }
             );
 
             const data = await response.json();
 
-            if (response.ok) {
-                alert("Blog updated successfully!");
-                window.location.href = "dashboard.html";
-            } else {
-                alert(data.message || "Unable to update blog.");
+            if (response.status === 401) {
+                handleUnauthorized();
+                return;
             }
+
+            if (response.ok) {
+
+                alert("Blog updated successfully!");
+
+                window.location.href = "dashboard.html";
+
+            } else {
+
+                alert(data.message || "Unable to update blog.");
+
+            }
+
         } catch (error) {
+
             console.error("Update error:", error);
+
             alert("Unable to connect to the backend.");
+
         }
+
     });
+
 }
