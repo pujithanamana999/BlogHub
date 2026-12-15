@@ -182,7 +182,7 @@
         blogsContainer.textContent = "⏳ Loading your articles...";
 
         try {
-            var response = await fetch("http://localhost:5000/api/blogs", {
+            var response = await fetch("https://bloghub-qxkl.onrender.com/api/blogs", {
                 method: "GET",
                 headers: getAuthHeaders()
             });
@@ -352,7 +352,7 @@
 
         try {
             var response = await fetch(
-                "http://localhost:5000/api/blogs/" + id,
+                "https://bloghub-qxkl.onrender.com/api/blogs/" + id,
                 {
                     method: "DELETE",
                     headers: getAuthHeaders()
@@ -407,7 +407,7 @@
             return;
         }
 
-        fetch("http://localhost:5000/api/blogs/" + encodeURIComponent(blogId), {
+        fetch("https://bloghub-qxkl.onrender.com/api/blogs/" + encodeURIComponent(blogId), {
             method: "GET",
             headers: getAuthHeaders()
         })
@@ -462,7 +462,7 @@
 
             try {
                 var response = await fetch(
-                    "http://localhost:5000/api/blogs/" + encodeURIComponent(currentBlogId),
+                    "https://bloghub-qxkl.onrender.com/api/blogs/" + encodeURIComponent(currentBlogId),
                     {
                         method: "PUT",
                         headers: {
