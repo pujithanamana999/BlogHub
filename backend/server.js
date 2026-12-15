@@ -1,3 +1,4 @@
+
 const express = require("express");
 const cors = require("cors");
 require("dotenv").config();
@@ -13,9 +14,6 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// MongoDB Connection
-connectDB();
-
 // API Routes
 app.use("/api", authRoutes);
 app.use("/api", blogRoutes);
@@ -25,9 +23,21 @@ app.get("/", (req, res) => {
     res.send("BlogHub Backend Server is Running!");
 });
 
-// Start Server
+// Start Server after MongoDB connection
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => {
-    console.log(`Server running on http://localhost:${PORT}`);
-});
+const startServer = async () => {
+    try {
+        await connectDB();
+
+        app.listen(PORT, "0.0.0.0", () => {
+            console.log(`BlogHub server running on port ${PORT}`);
+        });
+
+    } catch (error) {
+        console.error("Server startup failed:", error.message);
+        process.exit(1);
+    }
+};
+
+startServer();
