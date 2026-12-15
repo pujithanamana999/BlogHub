@@ -656,3 +656,266 @@ a {
         padding: 20px;
     }
 }
+
+/* =========================
+   BlogHub Homepage Upgrade
+========================= */
+
+.navbar {
+    padding: 18px 8%;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.logo {
+    color: #2563eb;
+    letter-spacing: -1px;
+}
+
+.navbar nav a {
+    transition: color 0.3s ease;
+}
+
+.navbar nav a:hover {
+    color: #2563eb;
+    text-decoration: none;
+}
+
+.hero {
+    min-height: 420px;
+    background: linear-gradient(135deg, #eaf1ff, #f8faff);
+    padding: 75px 20px;
+}
+
+.hero h1 {
+    font-size: clamp(34px, 5vw, 52px);
+    line-height: 1.2;
+    letter-spacing: -1px;
+}
+
+.hero p {
+    max-width: 750px;
+    margin: 22px auto 30px;
+    line-height: 1.8;
+}
+
+.hero-button {
+    background: #2563eb;
+    padding: 14px 30px;
+    border-radius: 8px;
+    transition: background 0.3s ease, transform 0.3s ease;
+}
+
+.hero-button:hover {
+    background: #1d4ed8;
+    opacity: 1;
+    transform: translateY(-2px);
+}
+
+.blogs {
+    padding: 65px 8%;
+}
+
+.blogs h2 {
+    color: #172554;
+    margin-bottom: 35px;
+}
+
+.blogs .blog-container {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px;
+}
+
+.blogs .blog-card {
+    padding: 0;
+    margin: 0;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #ffffff;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.blogs .blog-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.10);
+}
+
+.blogs .blog-image {
+    height: 210px;
+    overflow: hidden;
+}
+
+.blogs .blog-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.blogs .blog-content {
+    padding: 22px;
+}
+
+.blogs .category {
+    display: inline-block;
+    color: #2563eb;
+    background: #eff6ff;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+.blogs .blog-content h3 {
+    font-size: 21px;
+    line-height: 1.4;
+    color: #172033;
+    margin: 15px 0 10px;
+}
+
+.blogs .blog-content p {
+    color: #64748b;
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+.blogs .blog-content a {
+    color: #2563eb;
+    display: inline-block;
+    margin-top: 8px;
+}
+
+.blogs .blog-content a:hover {
+    color: #1d4ed8;
+}
+
+.footer {
+    background: #172033;
+    padding: 25px;
+}
+
+/* Homepage mobile responsiveness */
+
+@media (max-width: 900px) {
+    .blogs .blog-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .navbar {
+        padding: 16px 5%;
+    }
+
+    .navbar nav {
+        gap: 18px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .hero {
+        min-height: 360px;
+        padding: 55px 18px;
+    }
+
+    .hero h1 {
+        font-size: 34px;
+    }
+
+    .hero p {
+        font-size: 16px;
+    }
+
+    .blogs {
+        padding: 45px 5%;
+    }
+
+    .blogs .blog-container {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* =========================
+   BlogHub Login Page Upgrade
+========================= */
+
+.auth-section {
+    min-height: 75vh;
+    padding: 65px 20px;
+    background: linear-gradient(135deg, #edf3ff, #f8faff);
+}
+
+.auth-section .auth-container {
+    max-width: 460px;
+    padding: 42px;
+    border: 1px solid #e5eaf3;
+    border-radius: 16px;
+    box-shadow: 0 12px 35px rgba(30, 50, 90, 0.09);
+}
+
+.auth-container h1 {
+    color: #172554;
+    font-size: 30px;
+    margin-bottom: 12px;
+}
+
+.auth-description {
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+.auth-section .form-group label {
+    color: #334155;
+    font-size: 14px;
+}
+
+.auth-section .form-group input {
+    padding: 14px;
+    border: 1px solid #dbe2ee;
+    border-radius: 8px;
+    background: #fbfcff;
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.auth-section .form-group input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.auth-section .auth-button {
+    background: #2563eb;
+    padding: 14px;
+    border-radius: 8px;
+    transition: background 0.3s, transform 0.3s;
+}
+
+.auth-section .auth-button:hover {
+    background: #1d4ed8;
+    opacity: 1;
+    transform: translateY(-2px);
+}
+
+.auth-footer {
+    font-size: 14px;
+}
+
+.auth-footer a {
+    color: #2563eb;
+}
+
+.auth-footer a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 500px) {
+    .auth-section .auth-container {
+        padding: 28px 22px;
+    }
+
+    .auth-container h1 {
+        font-size: 26px;
+    }
+}
+

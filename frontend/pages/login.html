@@ -9,6 +9,85 @@
     <title>BlogHub - Login</title>
 
     <link rel="stylesheet" href="../css/style.css">
+
+    <style>
+        /* Professional Toast Notifications */
+
+        .toast-container {
+            position: fixed;
+            top: 25px;
+            right: 25px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .bloghub-toast {
+            min-width: 300px;
+            max-width: 380px;
+            padding: 16px 20px;
+            border-radius: 10px;
+            background: #ffffff;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            border-left: 5px solid #dc3545;
+            animation: slideIn 0.3s ease;
+        }
+
+        .bloghub-toast.success {
+            border-left-color: #198754;
+        }
+
+        .bloghub-toast.error {
+            border-left-color: #dc3545;
+        }
+
+        .toast-icon {
+            font-size: 22px;
+        }
+
+        .toast-content strong {
+            display: block;
+            margin-bottom: 5px;
+            color: #222;
+            font-size: 15px;
+        }
+
+        .toast-content p {
+            margin: 0;
+            color: #666;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .toast-container {
+                left: 15px;
+                right: 15px;
+                top: 15px;
+            }
+
+            .bloghub-toast {
+                min-width: unset;
+                max-width: 100%;
+            }
+        }
+    </style>
 </head>
 
 <body>
@@ -70,7 +149,7 @@
                 </div>
 
                 <!-- Login Button -->
-                <button type="submit" class="auth-button">
+                <button type="submit" class="auth-button" id="loginButton">
                     Login
                 </button>
 
@@ -94,20 +173,68 @@
 
     </footer>
 
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
     <!-- Existing JavaScript -->
     <script src="../js/script.js"></script>
 
     <!-- JWT Login Authentication -->
     <script>
 
-        document.getElementById("loginForm").addEventListener(
-            "submit",
-            async function(event) {
+        (function () {
+
+            "use strict";
+
+            const loginForm = document.getElementById("loginForm");
+            const loginButton = document.getElementById("loginButton");
+            const toastContainer = document.getElementById("toastContainer");
+
+            // Professional Toast Notification
+            function showLoginToast(title, message, type) {
+
+                const toast = document.createElement("div");
+
+                toast.className = "bloghub-toast " + type;
+
+                const icon = type === "success" ? "✓" : "✕";
+
+                const iconElement = document.createElement("span");
+                iconElement.className = "toast-icon";
+                iconElement.textContent = icon;
+
+                const content = document.createElement("div");
+                content.className = "toast-content";
+
+                const heading = document.createElement("strong");
+                heading.textContent = title;
+
+                const description = document.createElement("p");
+                description.textContent = message;
+
+                content.appendChild(heading);
+                content.appendChild(description);
+
+                toast.appendChild(iconElement);
+                toast.appendChild(content);
+
+                toastContainer.appendChild(toast);
+
+                setTimeout(function () {
+                    toast.remove();
+                }, 4000);
+            }
+
+            // Login Form Submission
+            loginForm.addEventListener("submit", async function (event) {
 
                 event.preventDefault();
 
                 const email = document.getElementById("loginEmail").value.trim();
                 const password = document.getElementById("loginPassword").value;
+
+                loginButton.disabled = true;
+                loginButton.textContent = "Logging in...";
 
                 try {
 
@@ -140,14 +267,40 @@
                             JSON.stringify(data.user)
                         );
 
-                        alert("Login successful!");
+                        // Dashboard success notification
+                        sessionStorage.setItem(
+                            "bloghubMessage",
+                            "You have successfully logged in. Welcome to BlogHub!"
+                        );
+
+                        sessionStorage.setItem(
+                            "bloghubMessageType",
+                            "success"
+                        );
 
                         // Redirect to Dashboard
                         window.location.href = "dashboard.html";
 
                     } else {
 
-                        alert(data.message || "Login failed");
+                        // Incorrect email or password
+                        if (response.status === 401 || response.status === 400) {
+
+                            showLoginToast(
+                                "Login Unsuccessful",
+                                "The email address or password you entered is incorrect. Please check your credentials and try again.",
+                                "error"
+                            );
+
+                        } else {
+
+                            showLoginToast(
+                                "Unable to Login",
+                                data.message || "Something went wrong. Please try again later.",
+                                "error"
+                            );
+
+                        }
 
                     }
 
@@ -155,12 +308,22 @@
 
                     console.error("Login Error:", error);
 
-                    alert("Unable to connect to backend server");
+                    showLoginToast(
+                        "Connection Error",
+                        "Unable to connect to the server. Please try again later.",
+                        "error"
+                    );
+
+                } finally {
+
+                    loginButton.disabled = false;
+                    loginButton.textContent = "Login";
 
                 }
 
-            }
-        );
+            });
+
+        })();
 
     </script>
 

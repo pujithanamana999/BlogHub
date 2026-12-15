@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -8,6 +9,187 @@
     <title>BlogHub - Create Blog</title>
 
     <link rel="stylesheet" href="../css/style.css">
+
+    <style>
+        body {
+            background: #f5f7fb;
+        }
+
+        .create-blog-section {
+            min-height: 75vh;
+            padding: 45px 15px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .create-blog-container {
+            width: 100%;
+            max-width: 750px;
+            background: #ffffff;
+            padding: 38px;
+            border-radius: 16px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.06);
+            box-sizing: border-box;
+        }
+
+        .create-blog-container h1 {
+            color: #202b46;
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .create-blog-description {
+            color: #687386;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .create-blog-container .form-group {
+            margin-bottom: 22px;
+        }
+
+        .create-blog-container label {
+            display: block;
+            color: #26334d;
+            font-weight: 600;
+            margin-bottom: 9px;
+        }
+
+        .create-blog-container input,
+        .create-blog-container textarea {
+            width: 100%;
+            padding: 13px 14px;
+            border: 1px solid #dce2ec;
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: inherit;
+            box-sizing: border-box;
+            outline: none;
+            transition: border 0.3s ease;
+        }
+
+        .create-blog-container input:focus,
+        .create-blog-container textarea:focus {
+            border-color: #2563eb;
+        }
+
+        .create-blog-container textarea {
+            resize: vertical;
+            min-height: 180px;
+            line-height: 1.7;
+        }
+
+        .publish-button {
+            width: 100%;
+            padding: 15px;
+            background: #2563eb;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s ease;
+        }
+
+        .publish-button:hover {
+            background: #1d4ed8;
+        }
+
+        .publish-button:disabled {
+            background: #93a9df;
+            cursor: not-allowed;
+        }
+
+        .back-dashboard {
+            display: inline-block;
+            margin-top: 22px;
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .back-dashboard:hover {
+            text-decoration: underline;
+        }
+
+        /* Professional Toast Notifications */
+
+        #toastContainer {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 99999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .bloghub-toast {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            max-width: 360px;
+            padding: 15px 18px;
+            background: #ffffff;
+            color: #1f2937;
+            border-left: 4px solid #16a34a;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+            animation: toastShow 0.3s ease;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .bloghub-toast span:first-child {
+            font-size: 19px;
+        }
+
+        .toast-hide {
+            opacity: 0;
+            transform: translateX(20px);
+        }
+
+        @keyframes toastShow {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .create-blog-section {
+                padding: 25px 12px;
+            }
+
+            .create-blog-container {
+                padding: 24px 18px;
+            }
+
+            .create-blog-container h1 {
+                font-size: 25px;
+            }
+
+            #toastContainer {
+                left: 12px;
+                right: 12px;
+                top: 12px;
+            }
+
+            .bloghub-toast {
+                max-width: 100%;
+                box-sizing: border-box;
+            }
+        }
+    </style>
+
 </head>
 
 <body>
@@ -23,42 +205,38 @@
             <a href="index.html">Home</a>
             <a href="dashboard.html">Dashboard</a>
             <a href="create-blog.html">Create Blog</a>
-            <a href="login.html">Logout</a>
+            <a href="#" id="logoutLink">Logout</a>
         </nav>
 
     </header>
 
-
     <!-- Create Blog Section -->
-    <main class="auth-section">
+    <main class="create-blog-section">
 
-        <div class="auth-container">
+        <div class="create-blog-container">
 
-            <h1>Create New Blog</h1>
+            <h1>✍️ Create New Article</h1>
 
-            <p class="auth-description">
-                Share your thoughts with the BlogHub community
+            <p class="create-blog-description">
+                Share your knowledge, ideas and experiences
+                with the BlogHub community.
             </p>
-
 
             <form id="blogForm">
 
-                <!-- Title -->
                 <div class="form-group">
 
-                    <label for="title">Blog Title</label>
+                    <label for="title">Article Title</label>
 
                     <input
                         type="text"
                         id="title"
-                        placeholder="Enter blog title"
+                        placeholder="Enter an interesting article title"
                         required
                     >
 
                 </div>
 
-
-                <!-- Category -->
                 <div class="form-group">
 
                     <label for="category">Category</label>
@@ -66,14 +244,12 @@
                     <input
                         type="text"
                         id="category"
-                        placeholder="Enter category"
+                        placeholder="Example: Technology, Education, Cybersecurity"
                         required
                     >
 
                 </div>
 
-
-                <!-- Author -->
                 <div class="form-group">
 
                     <label for="author">Author</label>
@@ -87,33 +263,36 @@
 
                 </div>
 
-
-                <!-- Content -->
                 <div class="form-group">
 
-                    <label for="content">Blog Content</label>
+                    <label for="content">Article Content</label>
 
                     <textarea
                         id="content"
                         rows="8"
-                        placeholder="Write your blog content..."
+                        placeholder="Start writing your article here..."
                         required
                     ></textarea>
 
                 </div>
 
-
-                <!-- Button -->
-                <button type="submit" class="auth-button">
-                    Publish Blog
+                <button
+                    type="submit"
+                    class="publish-button"
+                    id="publishButton"
+                >
+                    🚀 Publish Article
                 </button>
 
             </form>
 
+            <a href="dashboard.html" class="back-dashboard">
+                ← Back to Dashboard
+            </a>
+
         </div>
 
     </main>
-
 
     <!-- Footer -->
     <footer class="footer">
@@ -124,77 +303,256 @@
 
     </footer>
 
+    <!-- Main JavaScript -->
+    <script src="../js/script.js"></script>
 
-    <!-- Create Blog API -->
+    <!-- Create Blog Functionality -->
     <script>
 
-        document.getElementById("blogForm").addEventListener("submit", async function(event) {
+        (function () {
+            "use strict";
 
-            event.preventDefault();
+            // ---------------------------------
+            // Toast Notification Function
+            // ---------------------------------
 
+            function showCreateToast(message, type) {
 
-            const title = document.getElementById("title").value;
+                var container = document.getElementById("toastContainer");
 
-            const category = document.getElementById("category").value;
+                if (!container) {
+                    container = document.createElement("div");
+                    container.id = "toastContainer";
+                    document.body.appendChild(container);
+                }
 
-            const author = document.getElementById("author").value;
+                var settings = {
+                    success: {
+                        icon: "✅",
+                        color: "#16a34a"
+                    },
+                    error: {
+                        icon: "❌",
+                        color: "#dc2626"
+                    },
+                    warning: {
+                        icon: "⚠️",
+                        color: "#d97706"
+                    }
+                };
 
-            const content = document.getElementById("content").value;
+                var selected = settings[type] || settings.success;
 
+                var toast = document.createElement("div");
+                toast.className = "bloghub-toast";
+                toast.style.borderLeftColor = selected.color;
+
+                var icon = document.createElement("span");
+                icon.textContent = selected.icon;
+
+                var text = document.createElement("span");
+                text.textContent = message;
+
+                toast.appendChild(icon);
+                toast.appendChild(text);
+
+                container.appendChild(toast);
+
+                setTimeout(function () {
+                    toast.classList.add("toast-hide");
+
+                    setTimeout(function () {
+                        toast.remove();
+
+                        if (container.children.length === 0) {
+                            container.remove();
+                        }
+                    }, 300);
+
+                }, 3500);
+            }
+
+            // ---------------------------------
+            // JWT Authentication
+            // ---------------------------------
+
+            var createBlogToken = localStorage.getItem("token");
+
+            if (!createBlogToken) {
+
+                sessionStorage.setItem(
+                    "bloghubMessage",
+                    "Please log in to create an article. 🔐"
+                );
+
+                sessionStorage.setItem(
+                    "bloghubMessageType",
+                    "warning"
+                );
+
+                window.location.href = "login.html";
+                return;
+            }
+
+            // ---------------------------------
+            // Auto-fill Author Name
+            // ---------------------------------
+
+            var createBlogUser = null;
 
             try {
+                createBlogUser = JSON.parse(
+                    localStorage.getItem("loggedInUser") || "null"
+                );
 
-                const response = await fetch("http://localhost:5000/api/blogs", {
+            } catch (error) {
+                console.error("User data error:", error);
+            }
 
-                    method: "POST",
+            var authorInput = document.getElementById("author");
 
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
+            if (createBlogUser && createBlogUser.name) {
+                authorInput.value = createBlogUser.name;
+            }
 
-                    body: JSON.stringify({
+            // ---------------------------------
+            // Get Form Elements
+            // ---------------------------------
 
-                        title: title,
-                        content: content,
-                        category: category,
-                        author: author
+            var blogForm = document.getElementById("blogForm");
 
-                    })
+            var publishButton =
+                document.getElementById("publishButton");
 
-                });
+            var originalButtonText = "🚀 Publish Article";
 
+            // ---------------------------------
+            // Create Blog Submission
+            // ---------------------------------
 
-                const data = await response.json();
+            blogForm.addEventListener("submit", async function (event) {
 
+                event.preventDefault();
 
-                if (response.ok) {
+                if (publishButton.disabled) {
+                    return;
+                }
 
-                    alert(data.message);
+                var title = document.getElementById("title").value.trim();
 
-                    console.log("Blog Response:", data);
+                var category =
+                    document.getElementById("category").value.trim();
 
-                    document.getElementById("blogForm").reset();
+                var author =
+                    document.getElementById("author").value.trim();
 
-                    window.location.href = "dashboard.html";
+                var content =
+                    document.getElementById("content").value.trim();
 
+                // Form Validation
+                if (!title || !category || !author || !content) {
 
-                } 
-                else {
+                    showCreateToast(
+                        "Please complete all fields before publishing. ⚠️",
+                        "warning"
+                    );
 
-                    alert(data.message);
+                    return;
+                }
+
+                publishButton.disabled = true;
+                publishButton.textContent = "⏳ Publishing Article...";
+
+                try {
+
+                    // Send Article to Backend
+                    var response = await fetch(
+                        "http://localhost:5000/api/blogs",
+                        {
+                            method: "POST",
+
+                            headers: {
+                                "Content-Type": "application/json",
+                                "Authorization": "Bearer " + createBlogToken
+                            },
+
+                            body: JSON.stringify({
+                                title: title,
+                                content: content,
+                                category: category,
+                                author: author
+                            })
+                        }
+                    );
+
+                    var data = await response.json();
+
+                    // Authentication Error
+                    if (
+                        response.status === 401 ||
+                        response.status === 403
+                    ) {
+
+                        localStorage.removeItem("token");
+                        localStorage.removeItem("loggedInUser");
+
+                        sessionStorage.setItem(
+                            "bloghubMessage",
+                            "Your session has expired. Please log in again. 🔐"
+                        );
+
+                        sessionStorage.setItem(
+                            "bloghubMessageType",
+                            "warning"
+                        );
+
+                        window.location.href = "login.html";
+                        return;
+                    }
+
+                    // Backend Error
+                    if (!response.ok) {
+                        throw new Error(
+                            data.message || "Unable to publish article."
+                        );
+                    }
+
+                    console.log("Article published:", data);
+
+                    // Store Success Notification
+                    sessionStorage.setItem(
+                        "bloghubMessage",
+                        "Your article has been published successfully! 🚀"
+                    );
+
+                    sessionStorage.setItem(
+                        "bloghubMessageType",
+                        "success"
+                    );
+
+                    // Redirect to Dashboard
+                    window.location.replace("dashboard.html");
+
+                } catch (error) {
+
+                    console.error("Create Article Error:", error);
+
+                    showCreateToast(
+                        error.message ||
+                        "Unable to connect to the server. Please try again. ❌",
+                        "error"
+                    );
+
+                } finally {
+
+                    publishButton.disabled = false;
+                    publishButton.textContent = originalButtonText;
 
                 }
 
+            });
 
-            } catch (error) {
-
-                console.error("Error:", error);
-
-                alert("Unable to connect to backend server");
-
-            }
-
-        });
+        })();
 
     </script>
 

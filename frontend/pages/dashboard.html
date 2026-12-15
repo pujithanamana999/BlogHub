@@ -11,116 +11,210 @@
     <link rel="stylesheet" href="../css/style.css">
 
     <style>
-        /* Dashboard Background */
+        /* Dashboard Page */
         .dashboard-page {
             background: #f5f7fb;
             min-height: 100vh;
         }
 
-        /* Main Dashboard Content */
+        /* Main Content */
         .dashboard-page .page {
-            max-width: 1100px;
+            max-width: 1150px;
             width: 90%;
             margin: 40px auto;
-            padding: 30px;
-            min-height: 65vh;
+            padding: 35px;
             box-sizing: border-box;
+            min-height: 65vh;
         }
 
-        /* Welcome Heading */
-        .dashboard-page #welcomeMessage {
-            color: #202b46;
+        /* Welcome Section */
+        .dashboard-welcome {
+            background: linear-gradient(135deg, #1e40af, #3b82f6);
+            color: #ffffff;
+            padding: 38px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 25px rgba(37, 99, 235, 0.15);
+        }
+
+        .dashboard-welcome h1 {
+            color: #ffffff;
             font-size: 32px;
             margin-bottom: 12px;
         }
 
-        /* Description */
-        .dashboard-page .page > p {
-            color: #687386;
-            font-size: 16px;
-            margin-bottom: 25px;
+        .dashboard-welcome p {
+            color: #eaf1ff;
+            line-height: 1.7;
+            margin: 0;
         }
 
-        /* Create Blog Button */
-        .dashboard-page .dashboard-actions {
-            margin: 25px 0 40px;
+        /* Dashboard Actions */
+        .dashboard-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 30px 0;
         }
 
-        .dashboard-page .dashboard-actions a {
-            text-decoration: none;
+        .dashboard-actions h2 {
+            color: #202b46;
+            font-size: 24px;
+            margin: 0;
         }
 
-        .dashboard-page .dashboard-actions .auth-button {
-            width: auto;
-            min-width: 180px;
-            padding: 14px 26px;
-            background: #315efb;
-            color: white;
-            border: none;
+        .create-blog-link {
+            display: inline-block;
+            background: #2563eb;
+            color: #ffffff;
+            padding: 14px 24px;
             border-radius: 8px;
-            font-size: 16px;
-            cursor: pointer;
+            text-decoration: none;
+            font-weight: 600;
             transition: 0.3s ease;
         }
 
-        .dashboard-page .dashboard-actions .auth-button:hover {
-            background: #2448c7;
+        .create-blog-link:hover {
+            background: #1d4ed8;
             transform: translateY(-2px);
         }
 
-        /* Latest Blogs Card */
-        .dashboard-page .blogs-section {
+        /* Blogs Section */
+        .blogs-section {
             background: #ffffff;
-            padding: 28px;
-            border-radius: 12px;
-            box-shadow: 0 3px 15px rgba(0, 0, 0, 0.06);
-            min-height: 150px;
+            padding: 30px;
+            border-radius: 14px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e8edf5;
         }
 
-        .dashboard-page .blogs-section h2 {
+        .blogs-section h2 {
             color: #202b46;
-            font-size: 24px;
-            margin-bottom: 22px;
+            font-size: 23px;
+            margin-bottom: 25px;
         }
 
         #blogsContainer {
             color: #687386;
-            line-height: 1.6;
+            line-height: 1.7;
+        }
+
+        /* Blog Cards */
+        .blog-card {
+            background: #ffffff;
+            border: 1px solid #e8edf5;
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 20px;
+            overflow-wrap: anywhere;
+        }
+
+        .blog-card h3 {
+            color: #202b46;
+            margin-top: 0;
+        }
+
+        .blog-card p {
+            color: #687386;
+        }
+
+        .blog-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .blog-actions button {
+            border: none;
+            padding: 10px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .read-more-button {
+            background: #2563eb;
+        }
+
+        .edit-button {
+            background: #16a34a;
+        }
+
+        .delete-button {
+            background: #dc2626;
+        }
+
+        .blog-actions button:hover {
+            opacity: 0.85;
         }
 
         /* Footer */
         .dashboard-page .footer {
-            background: #ffffff;
-            color: #687386;
+            background: #172033;
+            color: #dbe4f0;
             text-align: center;
-            padding: 22px;
-            border-top: 1px solid #e5e9f2;
-            margin-top: 30px;
+            padding: 24px;
+            margin-top: 35px;
         }
 
         .dashboard-page .footer p {
             margin: 0;
         }
 
-        /* Responsive Design */
+        /* Mobile Responsive */
         @media (max-width: 768px) {
 
             .dashboard-page .page {
-                width: 95%;
-                margin: 20px auto;
-                padding: 18px;
+                width: 94%;
+                margin: 22px auto;
+                padding: 15px;
             }
 
-            .dashboard-page #welcomeMessage {
+            .dashboard-welcome {
+                padding: 25px;
+            }
+
+            .dashboard-welcome h1 {
                 font-size: 25px;
             }
 
-            .dashboard-page .blogs-section {
-                padding: 18px;
+            .dashboard-actions {
+                align-items: flex-start;
+                flex-direction: column;
             }
 
-            .dashboard-page .dashboard-actions .auth-button {
-                min-width: 150px;
+            .blogs-section {
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+
+            .dashboard-welcome h1 {
+                font-size: 22px;
+            }
+
+            .create-blog-link {
+                width: 100%;
+                text-align: center;
+                box-sizing: border-box;
+            }
+
+            .dashboard-page .navbar {
+                padding: 15px 5%;
+            }
+
+            .dashboard-page .navbar nav {
+                gap: 12px;
+                flex-wrap: wrap;
+            }
+
+            .blog-actions button {
+                flex: 1;
             }
         }
     </style>
@@ -148,30 +242,38 @@
     <!-- Dashboard Content -->
     <main class="page">
 
-        <h1 id="welcomeMessage">Welcome to BlogHub</h1>
+        <!-- Welcome Banner -->
+        <section class="dashboard-welcome">
 
-        <p>
-            Manage your blogs and create new posts from your dashboard.
-        </p>
+            <h1 id="welcomeMessage">
+                Welcome to BlogHub!
+            </h1>
 
-        <!-- Create Blog Button -->
+            <p>
+                Manage your blogs, share your ideas, and create
+                meaningful content with BlogHub.
+            </p>
+
+        </section>
+
+        <!-- Dashboard Actions -->
         <div class="dashboard-actions">
 
-            <a href="create-blog.html">
-                <button class="auth-button">
-                    + Create New Blog
-                </button>
+            <h2>My Dashboard</h2>
+
+            <a href="create-blog.html" class="create-blog-link">
+                + Create New Blog
             </a>
 
         </div>
 
-        <!-- Latest Blogs Section -->
+        <!-- Blogs Section -->
         <section class="blogs-section">
 
-            <h2>Latest Blogs</h2>
+            <h2>My Latest Blogs</h2>
 
             <div id="blogsContainer">
-                <p>Loading blogs...</p>
+                <p>Loading your blogs...</p>
             </div>
 
         </section>
@@ -187,67 +289,8 @@
 
     </footer>
 
-    <!-- Existing JavaScript -->
+    <!-- BlogHub JavaScript -->
     <script src="../js/script.js"></script>
-
-    <!-- JWT Authentication -->
-    <script>
-
-        async function protectDashboard() {
-
-            const token = localStorage.getItem("token");
-
-            // Check login token
-            if (!token) {
-                alert("Please login first.");
-                window.location.href = "login.html";
-                return;
-            }
-
-            try {
-
-                const response = await fetch(
-                    "http://localhost:5000/api/profile",
-                    {
-                        method: "GET",
-                        headers: {
-                            "Authorization": "Bearer " + token
-                        }
-                    }
-                );
-
-                const data = await response.json();
-
-                // Invalid or expired token
-                if (!response.ok) {
-
-                    localStorage.removeItem("token");
-                    localStorage.removeItem("loggedInUser");
-
-                    alert("Session expired. Please login again.");
-                    window.location.href = "login.html";
-                    return;
-                }
-
-                // Display logged-in user's name
-                document.getElementById("welcomeMessage").textContent =
-                    "Welcome, " + data.user.name + "!";
-
-            } catch (error) {
-
-                console.error("Authentication Error:", error);
-
-                document.getElementById("blogsContainer").innerHTML =
-                    "<p>Unable to connect to the server. Please try again.</p>";
-
-            }
-
-        }
-
-        // Run authentication check
-        protectDashboard();
-
-    </script>
 
 </body>
 
