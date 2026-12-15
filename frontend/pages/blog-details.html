@@ -1,174 +1,161 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
-
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>BlogHub - Blog Details</title>
-
     <link rel="stylesheet" href="../css/style.css">
 </head>
 
 <body>
 
-    <!-- Navigation Bar -->
     <header class="navbar">
-
-        <div class="logo">
-            BlogHub
-        </div>
+        <div class="logo">BlogHub</div>
 
         <nav>
             <a href="index.html">Home</a>
             <a href="dashboard.html">Dashboard</a>
             <a href="create-blog.html">Create Blog</a>
-            <a href="login.html">Logout</a>
+            <a href="#" id="logoutLink">Logout</a>
         </nav>
-
     </header>
 
-
-    <!-- Blog Details -->
     <main class="page">
-
         <div id="blogDetails">
-
             <p>Loading blog...</p>
-
         </div>
-
     </main>
 
-
-    <!-- Footer -->
     <footer class="footer">
-
-        <p>
-            © 2026 BlogHub. All Rights Reserved.
-        </p>
-
+        <p>© 2026 BlogHub. All Rights Reserved.</p>
     </footer>
 
-
-    <!-- Blog Details JavaScript -->
     <script>
+    (async function () {
 
         const blogDetails = document.getElementById("blogDetails");
 
+        const token = localStorage.getItem("token");
+        const params = new URLSearchParams(window.location.search);
+        const blogId = params.get("id");
 
-        // Get blog ID from URL
-        const urlParams = new URLSearchParams(window.location.search);
+        function showMessage(title, message) {
+            blogDetails.replaceChildren();
 
-        const blogId = urlParams.get("id");
+            const heading = document.createElement("h2");
+            heading.textContent = title;
 
+            const paragraph = document.createElement("p");
+            paragraph.textContent = message;
 
-        // Check Blog ID
+            const link = document.createElement("a");
+            link.href = "dashboard.html";
+            link.textContent = "Back to Dashboard";
+            link.className = "auth-button";
+
+            blogDetails.append(heading, paragraph, link);
+        }
+
+        if (!token) {
+            window.location.href = "login.html";
+            return;
+        }
+
         if (!blogId) {
+            showMessage("Blog Not Found", "No blog ID was provided.");
+            return;
+        }
 
-            blogDetails.innerHTML = `
-                <h2>Blog not found</h2>
-                <p>No blog ID was provided.</p>
+        try {
 
-                <a href="dashboard.html">
-                    <button class="auth-button">
-                        Back to Dashboard
-                    </button>
-                </a>
-            `;
-
-        } else {
-
-
-            // Fetch single blog
-            fetch(`http://localhost:5000/api/blogs/${blogId}`)
-
-                .then(response => {
-
-                    if (!response.ok) {
-                        throw new Error("Blog not found");
+            const response = await fetch(
+                `http://localhost:5000/api/blogs/${encodeURIComponent(blogId)}`,
+                {
+                    method: "GET",
+                    headers: {
+                        "Authorization": `Bearer ${token}`
                     }
+                }
+            );
 
-                    return response.json();
+            const data = await response.json();
 
-                })
+            if (!response.ok) {
+                throw new Error(data.message || "Unable to fetch blog.");
+            }
 
-                .then(data => {
+            const blog = data.blog || data;
 
-                    const blog = data.blog;
+            if (!blog || !blog.title) {
+                throw new Error("Blog details are missing in the response.");
+            }
 
+            blogDetails.replaceChildren();
 
-                    blogDetails.innerHTML = `
+            const article = document.createElement("article");
+            article.className = "blog-details";
 
-                        <article class="blog-details">
+            const title = document.createElement("h1");
+            title.textContent = blog.title;
 
-                            <h1>${blog.title}</h1>
+            const category = document.createElement("p");
+            category.textContent = "Category: " + (blog.category || "N/A");
 
-                            <p>
-                                <strong>Category:</strong>
-                                ${blog.category}
-                            </p>
+            const author = document.createElement("p");
+            author.textContent = "Author: " + (blog.author || "N/A");
 
-                            <p>
-                                <strong>Author:</strong>
-                                ${blog.author}
-                            </p>
+            const divider = document.createElement("hr");
 
-                            <hr>
+            const content = document.createElement("div");
+            content.className = "blog-content";
 
-                            <div class="blog-content">
+            const contentText = document.createElement("p");
+            contentText.textContent = blog.content || "";
 
-                                <p>
-                                    ${blog.content}
-                                </p>
+            content.appendChild(contentText);
 
-                            </div>
+            const backLink = document.createElement("a");
+            backLink.href = "dashboard.html";
+            backLink.className = "auth-button";
+            backLink.textContent = "Back to Dashboard";
 
-                            <br>
+            article.append(
+                title,
+                category,
+                author,
+                divider,
+                content,
+                backLink
+            );
 
-                            <a href="dashboard.html">
+            blogDetails.appendChild(article);
 
-                                <button class="auth-button">
-                                    Back to Dashboard
-                                </button>
+        } catch (error) {
 
-                            </a>
+            console.error("Blog Details Error:", error);
 
-                        </article>
-
-                    `;
-
-                })
-
-                .catch(error => {
-
-                    console.error("Error:", error);
-
-                    blogDetails.innerHTML = `
-
-                        <h2>Unable to load blog</h2>
-
-                        <p>
-                            The requested blog could not be found.
-                        </p>
-
-                        <a href="dashboard.html">
-
-                            <button class="auth-button">
-                                Back to Dashboard
-                            </button>
-
-                        </a>
-
-                    `;
-
-                });
+            showMessage(
+                "Unable to Load Blog",
+                error.message
+            );
 
         }
 
+    })();
+
+    // Logout
+    document.getElementById("logoutLink").addEventListener("click", function (event) {
+        event.preventDefault();
+        localStorage.removeItem("token");
+        localStorage.removeItem("loggedInUser");
+        window.location.href = "login.html";
+    });
+
     </script>
 
-</body>
+    <script src="../js/script.js"></script>
 
+</body>
 </html>

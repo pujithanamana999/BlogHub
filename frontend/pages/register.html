@@ -4,33 +4,60 @@
 
 <head>
     <meta charset="UTF-8">
-
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>BlogHub - Register</title>
 
     <link rel="stylesheet" href="../css/style.css">
+
+    <style>
+        .toast {
+            position: fixed;
+            top: 25px;
+            right: 25px;
+            min-width: 280px;
+            max-width: 380px;
+            padding: 16px 20px;
+            border-radius: 8px;
+            color: white;
+            font-size: 15px;
+            font-weight: 500;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+            z-index: 9999;
+            display: none;
+        }
+
+        .toast.success {
+            display: block;
+            background: #198754;
+        }
+
+        .toast.error {
+            display: block;
+            background: #dc3545;
+        }
+
+        .auth-button:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+    </style>
 </head>
 
 <body>
 
-    <!-- Navigation Bar -->
     <header class="navbar">
-
-        <div class="logo">
-            BlogHub
-        </div>
+        <div class="logo">BlogHub</div>
 
         <nav>
             <a href="index.html">Home</a>
             <a href="login.html">Login</a>
             <a href="register.html">Register</a>
         </nav>
-
     </header>
 
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-    <!-- Register Section -->
     <main class="auth-section">
 
         <div class="auth-container">
@@ -41,77 +68,54 @@
                 Join BlogHub and start sharing your ideas
             </p>
 
-
-            <!-- Register Form -->
             <form id="registerForm">
 
-                <!-- Full Name -->
                 <div class="form-group">
-
                     <label for="name">Full Name</label>
-
                     <input
                         type="text"
                         id="name"
                         placeholder="Enter your full name"
                         required
                     >
-
                 </div>
 
-
-                <!-- Email -->
                 <div class="form-group">
-
                     <label for="registerEmail">Email Address</label>
-
                     <input
                         type="email"
                         id="registerEmail"
                         placeholder="Enter your email"
                         required
                     >
-
                 </div>
 
-
-                <!-- Password -->
                 <div class="form-group">
-
                     <label for="registerPassword">Password</label>
-
                     <input
                         type="password"
                         id="registerPassword"
                         placeholder="Create a password"
+                        minlength="8"
                         required
                     >
-
                 </div>
 
-
-                <!-- Confirm Password -->
                 <div class="form-group">
-
                     <label for="confirmPassword">Confirm Password</label>
-
                     <input
                         type="password"
                         id="confirmPassword"
                         placeholder="Confirm your password"
                         required
                     >
-
                 </div>
 
-
-                <!-- Register Button -->
-                <button type="submit" class="auth-button">
+                <button type="submit" class="auth-button" id="registerButton">
                     Create Account
                 </button>
 
             </form>
-
 
             <p class="auth-footer">
                 Already have an account?
@@ -122,103 +126,125 @@
 
     </main>
 
-
-    <!-- Footer -->
     <footer class="footer">
-
-        <p>
-            © 2026 BlogHub. All Rights Reserved.
-        </p>
-
+        <p>© 2026 BlogHub. All Rights Reserved.</p>
     </footer>
 
-
-    <!-- Existing JavaScript -->
     <script src="../js/script.js"></script>
 
-
-    <!-- Registration API Connection -->
     <script>
+    (function () {
 
-        document.getElementById("registerForm").addEventListener("submit", async function(event) {
+        const registerForm = document.getElementById("registerForm");
+        const registerButton = document.getElementById("registerButton");
+        const toast = document.getElementById("toast");
+
+        let toastTimer;
+
+        function showToast(message, type) {
+
+            clearTimeout(toastTimer);
+
+            toast.textContent = message;
+            toast.className = "toast " + type;
+
+            toastTimer = setTimeout(function () {
+                toast.className = "toast";
+            }, 3500);
+        }
+
+        registerForm.addEventListener("submit", async function (event) {
 
             event.preventDefault();
 
-            const name = document.getElementById("name").value;
-
-            const email = document.getElementById("registerEmail").value;
-
+            const name = document.getElementById("name").value.trim();
+            const email = document.getElementById("registerEmail").value.trim();
             const password = document.getElementById("registerPassword").value;
-
             const confirmPassword = document.getElementById("confirmPassword").value;
 
-
-            // Check password match
             if (password !== confirmPassword) {
-
-                alert("Passwords do not match");
-
+                showToast("Passwords do not match.", "error");
                 return;
-
             }
 
+            if (password.length < 8) {
+                showToast("Password must contain at least 8 characters.", "error");
+                return;
+            }
+
+            registerButton.disabled = true;
+            registerButton.textContent = "Creating Account...";
 
             try {
 
                 const response = await fetch("http://localhost:5000/api/register", {
-
                     method: "POST",
-
                     headers: {
-
                         "Content-Type": "application/json"
-
                     },
-
                     body: JSON.stringify({
-
                         name: name,
-
                         email: email,
-
                         password: password
-
                     })
-
                 });
 
+                let data = {};
 
-                const data = await response.json();
-
-
-                if (response.ok) {
-
-                    alert(data.message);
-
-                    console.log(data);
-
-                    // Redirect to login page
-                    window.location.href = "login.html";
-
-                } else {
-
-                    alert(data.message);
-
+                try {
+                    data = await response.json();
+                } catch (jsonError) {
+                    data = {};
                 }
 
+                if (!response.ok) {
+
+                    if (response.status === 409) {
+                        showToast(
+                            data.message || "User already exists with this email.",
+                            "error"
+                        );
+                    } else {
+                        showToast(
+                            data.message || "Registration failed. Please try again.",
+                            "error"
+                        );
+                    }
+
+                    return;
+                }
+
+                showToast(
+                    data.message || "Registration successful! Redirecting to login...",
+                    "success"
+                );
+
+                registerForm.reset();
+
+                setTimeout(function () {
+                    window.location.href = "login.html";
+                }, 1800);
 
             } catch (error) {
 
-                console.error("Error:", error);
+                console.error("Registration Error:", error);
 
-                alert("Unable to connect to backend server");
+                showToast(
+                    "Unable to connect to backend server. Please try again.",
+                    "error"
+                );
+
+            } finally {
+
+                registerButton.disabled = false;
+                registerButton.textContent = "Create Account";
 
             }
 
         });
 
+    })();
     </script>
 
 </body>
-
 </html>

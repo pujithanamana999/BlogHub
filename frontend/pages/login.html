@@ -11,8 +11,6 @@
     <link rel="stylesheet" href="../css/style.css">
 
     <style>
-        /* Professional Toast Notifications */
-
         .toast-container {
             position: fixed;
             top: 25px;
@@ -28,7 +26,7 @@
             max-width: 380px;
             padding: 16px 20px;
             border-radius: 10px;
-            background: #ffffff;
+            background: #fff;
             box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
             display: flex;
             align-items: flex-start;
@@ -120,7 +118,6 @@
 
             <form id="loginForm">
 
-                <!-- Email -->
                 <div class="form-group">
 
                     <label for="loginEmail">Email Address</label>
@@ -134,7 +131,6 @@
 
                 </div>
 
-                <!-- Password -->
                 <div class="form-group">
 
                     <label for="loginPassword">Password</label>
@@ -148,7 +144,6 @@
 
                 </div>
 
-                <!-- Login Button -->
                 <button type="submit" class="auth-button" id="loginButton">
                     Login
                 </button>
@@ -176,10 +171,9 @@
     <!-- Toast Container -->
     <div class="toast-container" id="toastContainer"></div>
 
-    <!-- Existing JavaScript -->
     <script src="../js/script.js"></script>
 
-    <!-- JWT Login Authentication -->
+    <!-- Login Authentication -->
     <script>
 
         (function () {
@@ -190,7 +184,7 @@
             const loginButton = document.getElementById("loginButton");
             const toastContainer = document.getElementById("toastContainer");
 
-            // Professional Toast Notification
+            // Toast Notification Function
             function showLoginToast(title, message, type) {
 
                 const toast = document.createElement("div");
@@ -222,7 +216,7 @@
 
                 setTimeout(function () {
                     toast.remove();
-                }, 4000);
+                }, 4500);
             }
 
             // Login Form Submission
@@ -230,11 +224,26 @@
 
                 event.preventDefault();
 
+                if (loginButton.disabled) {
+                    return;
+                }
+
                 const email = document.getElementById("loginEmail").value.trim();
                 const password = document.getElementById("loginPassword").value;
 
+                if (!email || !password) {
+
+                    showLoginToast(
+                        "Missing Information",
+                        "Please enter both your email address and password.",
+                        "error"
+                    );
+
+                    return;
+                }
+
                 loginButton.disabled = true;
-                loginButton.textContent = "Logging in...";
+                loginButton.textContent = "Verifying...";
 
                 try {
 
@@ -254,55 +263,81 @@
                         }
                     );
 
-                    const data = await response.json();
+                    // Safely read server response
+                    let data = {};
 
-                    if (response.ok) {
+                    try {
+                        data = await response.json();
+                    } catch (parseError) {
+                        data = {};
+                    }
 
-                        // Store JWT Token
-                        localStorage.setItem("token", data.token);
+                    // Handle incorrect credentials and other errors
+                    if (!response.ok) {
 
-                        // Store Logged-in User Details
-                        localStorage.setItem(
-                            "loggedInUser",
-                            JSON.stringify(data.user)
-                        );
-
-                        // Dashboard success notification
-                        sessionStorage.setItem(
-                            "bloghubMessage",
-                            "You have successfully logged in. Welcome to BlogHub!"
-                        );
-
-                        sessionStorage.setItem(
-                            "bloghubMessageType",
-                            "success"
-                        );
-
-                        // Redirect to Dashboard
-                        window.location.href = "dashboard.html";
-
-                    } else {
-
-                        // Incorrect email or password
-                        if (response.status === 401 || response.status === 400) {
+                        if (response.status === 401) {
 
                             showLoginToast(
-                                "Login Unsuccessful",
-                                "The email address or password you entered is incorrect. Please check your credentials and try again.",
+                                "Invalid Credentials",
+                                data.message || "The email address or password is incorrect. Please try again.",
+                                "error"
+                            );
+
+                        } else if (response.status === 400) {
+
+                            showLoginToast(
+                                "Missing Information",
+                                data.message || "Please enter valid login details.",
                                 "error"
                             );
 
                         } else {
 
                             showLoginToast(
-                                "Unable to Login",
-                                data.message || "Something went wrong. Please try again later.",
+                                "Login Failed",
+                                data.message || "Unable to login. Please try again later.",
                                 "error"
                             );
 
                         }
 
+                        return;
                     }
+
+                    // Verify successful response data
+                    if (!data.token || !data.user) {
+
+                        showLoginToast(
+                            "Login Error",
+                            "The server returned an invalid response. Please try again.",
+                            "error"
+                        );
+
+                        return;
+                    }
+
+                    // Store JWT Token
+                    localStorage.setItem("token", data.token);
+
+                    // Store User Details
+                    localStorage.setItem(
+                        "loggedInUser",
+                        JSON.stringify(data.user)
+                    );
+
+                    // Save Dashboard Success Notification
+                    sessionStorage.setItem(
+                        "bloghubMessage",
+                        "You have successfully logged in. Welcome to BlogHub!"
+                    );
+
+                    sessionStorage.setItem(
+                        "bloghubMessageType",
+                        "success"
+                    );
+
+                    // Redirect to Dashboard
+                    window.location.href = "dashboard.html";
 
                 } catch (error) {
 
@@ -310,12 +345,13 @@
 
                     showLoginToast(
                         "Connection Error",
-                        "Unable to connect to the server. Please try again later.",
+                        "Unable to connect to the server. Please check your connection and try again.",
                         "error"
                     );
 
                 } finally {
 
+                    // Always enable button after request
                     loginButton.disabled = false;
                     loginButton.textContent = "Login";
 
